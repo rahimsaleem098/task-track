@@ -1,0 +1,188 @@
+# TaskTrack Day 1 Study Report
+
+**Topic:** Database foundation, Eloquent models, factories, and seed data  
+**Prepared for:** Rahim Saleem  
+**Date:** 17 December 2026
+
+## Day 1 overview
+
+Day 1 established and populated the TaskTrack database. The project now connects to the MySQL database `task_track`; Laravel reports the `users`, `projects`, and `tasks` migrations as run; and the demo records were confirmed at one user, five projects, and fifty tasks.
+
+The main learning outcome is understanding how Laravel's database layers fit together:
+
+> Migration defines the table → Model represents a row and its relationships → Factory describes sample attributes → Seeder saves a planned set of records.
+
+## Day 1 completion checklist
+
+| Goal | Result | Evidence |
+| --- | --- | --- |
+| Connect Laravel to MySQL | Complete | `.env` uses `DB_CONNECTION=mysql` and `DB_DATABASE=task_track`. |
+| Define core schema | Complete | `users`, `projects`, and `tasks` migration status is `Ran`. |
+| Define relationships | Complete | `users → projects → tasks` foreign keys are in place. |
+| Create factory recipes | Complete | User, Project, and Task factories generate sample attributes. |
+| Seed sample records | Complete | Confirmed counts: 1 user, 5 projects, 50 tasks. |
+| Keep only required application tables | Complete | Database-backed support migrations were removed or changed to file/sync drivers; Laravel's `migrations` tracking table remains. |
+
+The database contains the three application tables plus `migrations`. Laravel uses `migrations` to record which migration files have been applied; it is framework bookkeeping, not a TaskTrack feature table.
+
+## Database structure
+
+```text
+users (one) ── has many ──> projects (one) ── has many ──> tasks
+```
+
+| Table | Important fields | Relationship |
+| --- | --- | --- |
+| `users` | `id`, `name`, unique `email`, `password`, `remember_token`, timestamps | Authentication account. Email verification is not part of this project schema. |
+| `projects` | `id`, `user_id`, `name`, `description`, `deadline`, `status`, timestamps | `user_id` references `users.id`. Deleting a user cascades to their projects. |
+| `tasks` | `id`, `project_id`, `title`, `description`, `priority`, `status`, `due_date`, timestamps | `project_id` references `projects.id`. Deleting a project cascades to its tasks. |
+| `migrations` | `id`, `migration`, `batch` | Laravel's migration history. Keep this table. |
+
+A task does not need a `user_id` column. Its owner can be found by following `task → project → user`. This avoids duplicating ownership data. The foreign keys connect records and enforce database integrity; Laravel authorization still needs to ensure that users can only access their own project and task records.
+
+### Column details
+
+- `id` is the primary key Laravel uses to identify a row.
+- `user_id` and `project_id` are foreign keys. They connect child rows to their parent rows.
+- `name` is the short project label. `title` is the short task label.
+- `description` fields are nullable, so they can be left empty.
+- `deadline` and `due_date` store dates, not date-and-time values. They are nullable.
+- Project `status` defaults to `active`; task `status` defaults to `todo`; task `priority` defaults to `medium`.
+- Status columns and task `due_date` are indexed to support common filters.
+- `timestamps()` creates `created_at` and `updated_at`, which Eloquent maintains for saved models.
+
+## Migrations: instructions for the database
+
+A migration is versioned PHP code describing a database change. Laravel runs `up()` when applying a migration and `down()` when rolling it back. The projects migration creates the project table and links it to `users`; the tasks migration creates the task table and links it to `projects`.
+
+The foreign-key definitions use `cascadeOnDelete()`. This means deleting a user deletes their projects, and deleting a project deletes its tasks. The related application tables must use InnoDB for MySQL to enforce those foreign-key rules.
+
+## MySQL issue diagnosed on Day 1
+
+The local MySQL-compatible server reported version `9.7.4`, character set `utf8mb4`, and default storage engine `MyISAM`. The default Laravel users migration creates a 255-character `email` string with a unique index. In `utf8mb4`, an index on 255 characters can need up to 1,020 bytes (`255 × 4`). MyISAM's index limit is 1,000 bytes, so MySQL rejected the unique index.
+
+The MySQL connection in [`config/database.php`](<C:\Users\Rahim Saleem\Desktop\basics-laravel\task_track\config\database.php>) was set to use `InnoDB`. New tables created through that Laravel connection then use InnoDB, which supports the required foreign keys and the email index. The app tables were shown as InnoDB in phpMyAdmin.
+
+## Eloquent models: PHP representations of records
+
+A migration defines the table. A model gives Laravel an object-oriented way to query and work with rows in that table. The `Project` and `Task` model skeletons were generated by Artisan, then filled in for TaskTrack. The `User` model came with the Laravel starter.
+
+### User model
+
+The [`User` model](<C:\Users\Rahim Saleem\Desktop\basics-laravel\task_track\app\Models\User.php>) extends Laravel's `Authenticatable` class, which allows it to be used by Laravel's login system. Its `#[Fillable]` attribute allows the `name`, `email`, and `password` fields to be mass assigned. Its `#[Hidden]` attribute prevents the password and remember token from appearing in serialized output such as JSON.
+
+The User model's `casts()` method uses the `hashed` cast for `password`, so a plain password is stored as a hash. Its `projects(): HasMany` relationship says one user can have many projects; the foreign key lives in `projects.user_id`.
+
+### Project model
+
+The [`Project` model](<C:\Users\Rahim Saleem\Desktop\basics-laravel\task_track\app\Models\Project.php>) has a fillable list for the fields currently allowed in mass assignment. Its `casts()` method converts `deadline` into a date object when Eloquent loads the project.
+
+Its `user(): BelongsTo` relationship returns the user owning this project. Its `tasks(): HasMany` relationship returns the tasks in the project. These match the foreign keys: a project stores `user_id`, while a task stores `project_id`.
+
+`scopeStatus(Builder $query, string $status)` is a local query scope. Laravel lets the caller omit the `scope` prefix, so `Project::status('active')->get()` builds a query for active projects.
+
+`isOverdue()` is an accessor. It computes a boolean when code reads `$project->is_overdue`: it is true when the project has a deadline before today and its status is still `active`. A project with no deadline, a future deadline, today's deadline, or completed status is not overdue under this rule.
+
+### Task model
+
+The [`Task` model](<C:\Users\Rahim Saleem\Desktop\basics-laravel\task_track\app\Models\Task.php>) has fillable task fields and casts `due_date` into a date object. Its `project(): BelongsTo` relationship returns the project containing the task.
+
+`scopeStatus()` is the task status filter, for example `Task::status('todo')->get()`. `scopeOverdue()` filters in the database for due dates before today where status is not `done`. `isOverdue()` computes the same kind of boolean for one loaded task and is read as `$task->is_overdue`.
+
+**Scope versus accessor:** a scope filters records in a database query; an accessor calculates a value for one model already in memory. Use the scope for reports and lists so the app does not need to load every task just to filter it.
+
+### Mass-assignment security reminder
+
+The current Project and Task fillable lists include `user_id` and `project_id`. When controllers and forms are added, do not trust those ownership IDs from browser input. Derive them from the authenticated user's and project's Eloquent relationships, and use policies or scoped queries to authorize access.
+
+## Factories: recipes for sample records
+
+A factory defines default values for one model. `fake()` is Laravel's Faker helper for generating sample names, text, dates, and choices. `create()` saves generated records to the database; `make()` would create them in memory without saving.
+
+### UserFactory
+
+The User factory creates a fake name, a unique safe email, a hashed default password, and a random remember token. The email-verification field and `unverified()` state were removed because the project no longer has an `email_verified_at` column.
+
+### ProjectFactory
+
+The Project factory supplies a name, paragraph description, a deadline within the next three months, and either `active` or `completed` status. It also defines a user factory so that a project created by itself gets an owner.
+
+### TaskFactory
+
+The Task factory supplies a title, paragraph description, one of the allowed priorities (`low`, `medium`, `high`), one of the allowed statuses (`todo`, `in_progress`, `done`), and a due date between one month ago and two months from now. It defines a project factory so a standalone task gets a parent project.
+
+In the seeder, `for($user)` and `for($project)` override those standalone relationships. This makes all five generated projects belong to the same demo user and makes each task belong to the specific project being processed.
+
+## DatabaseSeeder: the repeatable data plan
+
+The [`DatabaseSeeder`](<C:\Users\Rahim Saleem\Desktop\basics-laravel\task_track\database\seeders\DatabaseSeeder.php>) is the main seeder. Artisan calls its `run()` method when you execute `php artisan db:seed`.
+
+The seeder uses Laravel's `WithoutModelEvents` trait so model events are not dispatched during seeding. This prevents event listeners from adding side effects while generating sample rows.
+
+1. `User::factory()->create([...])` creates one user with the fixed demo name and email. The factory supplies the hashed default password and remember token.
+2. `Project::factory()->count(5)->for($user)->create()` creates five projects for that user. `count(5)` means five records; `for($user)` assigns their owner; `create()` saves them and returns a collection.
+3. `$projects->each(...)` runs a callback once for each returned Project model.
+4. Inside the callback, `Task::factory()->count(10)->for($project)->create()` creates ten tasks linked to that project.
+
+**Expected total:** one user, five projects, fifty tasks. The demo credentials are `demo@tasktrack.test` and `password`; these are for the local learning database only. Because the email is fixed and unique, running `db:seed` again without resetting or changing the seeder can fail on the duplicate email.
+
+## Optional Laravel tables removed
+
+The initial starter configuration used database-backed sessions, cache, and queues. Those settings caused extra support tables to be included. The project now uses:
+
+```env
+SESSION_DRIVER=file
+CACHE_STORE=file
+QUEUE_CONNECTION=sync
+```
+
+File sessions and cache do not need database tables. The `sync` queue runs queued work immediately, so the current project does not need database job tables. Password reset tokens are also not needed because password reset is not in the assignment. If those features are added later, their tables or drivers may need to be restored.
+
+The users migration no longer creates `email_verified_at`, `password_reset_tokens`, or `sessions`. The default cache and jobs migration files were removed. The `migrations` table remains for Artisan.
+
+## Commands learned
+
+| Command | What it does | Important note |
+| --- | --- | --- |
+| `php artisan make:model Project --migration --factory --no-interaction` | Generates the model, migration, and factory skeleton. | Artisan generates starter files; project-specific code still needs to be written. |
+| `php artisan migrate` | Applies migrations not yet recorded as run. | It does not add sample data. |
+| `php artisan db:seed` | Runs `DatabaseSeeder` and saves sample records. | Current seeder uses a unique fixed email, so run it once. |
+| `php artisan migrate:status` | Shows applied and pending migrations. | Read-only status check. |
+| `php artisan migrate:fresh` | Drops all tables and rebuilds from current migration files. | Destructive; it removes all data in the configured database. |
+
+## Day 1 files to revisit
+
+| Purpose | Files |
+| --- | --- |
+| User, project, and task table definitions | `database/migrations/0001_01_01_000000_create_users_table.php`, plus the two timestamped `create_projects_table` and `create_tasks_table` migrations. |
+| Eloquent models | `app/Models/User.php`, `app/Models/Project.php`, `app/Models/Task.php`. |
+| Sample-data recipes | `database/factories/UserFactory.php`, `ProjectFactory.php`, `TaskFactory.php`. |
+| Sample-data plan | `database/seeders/DatabaseSeeder.php`. |
+| Database engine selection | `config/database.php`, MySQL connection's `engine` setting. |
+
+## Verification and review questions
+
+Artisan reported the users, projects, and tasks migrations as `Ran`. Rahim confirmed the database counts were one user, five projects, and fifty tasks. No automated tests were run on Day 1; verification used migration status and database row counts.
+
+Use these questions to check understanding before Day 2:
+
+1. Which table stores `user_id`, and what does that tell you about the User–Project relationship?
+2. Which table stores `project_id`, and why does a Task belong to a Project?
+3. What is the difference between a migration, model, factory, and seeder?
+4. Why does TaskTrack use InnoDB for its application tables?
+5. What is the difference between `Task::overdue()` and `$task->is_overdue`?
+6. Why must a controller derive `user_id` from the logged-in user instead of trusting form input?
+
+## Next: Day 2
+
+Day 2 will cover registration, login, logout, project resource routes, validation, and project CRUD pages. The Laravel starter frontend currently includes Tailwind; Bootstrap must be set up before building the assignment interface. Authentication and project authorization will also make the ownership relationships useful in real requests.
+
+Laravel Boost was installed as a development helper because the repository's `AGENTS.md` required it. Boost is not Bootstrap and did not add Tailwind; Tailwind came with the starter frontend.
+
+## References
+
+- [Laravel 13 migrations](https://laravel.com/php/docs/13.x/migrations)
+- [Laravel Eloquent relationships](https://laravel.com/php/docs/eloquent-relationships)
+- [Laravel Eloquent factories](https://laravel.com/php/docs/13.x/eloquent-factories)
+- [MySQL MyISAM key limit](https://dev.mysql.com/doc/refman/8.4/en/myisam-storage-engine.html)
+- [MySQL InnoDB limits](https://dev.mysql.com/doc/refman/8.4/en/innodb-limits.html)
