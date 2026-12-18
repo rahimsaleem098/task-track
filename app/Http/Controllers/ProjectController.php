@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreProjectRequest;
+use App\Http\Requests\UpdateProjectRequest;
+use App\Models\Project;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+
+class ProjectController extends Controller
+{
+    public function index(): View
+    {
+        $projects = auth()->user()
+            ->projects()
+            ->withCount('tasks')
+            ->latest()
+            ->paginate(10);
+
+        return view('projects.index', compact('projects'));
+    }
+
+    public function create(): View
+    {
+        return view('projects.create');
+    }
+
+    public function store(StoreProjectRequest $request): RedirectResponse
+    {
+        auth()->user()->projects()->create($request->validated());
+
+        return redirect()
+            ->route('projects.index')
+            ->with('success', 'Project created successfully.');
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Project $project): View
+    {
+        Gate::authorize('view', $project);
+        $project->loadCount('tasks');
+
+        return view('projects.show', compact('project'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(Project $project): View
+    {
+        Gate::authorize('update', $project);
+
+        return view('projects.edit', compact('project'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(UpdateProjectRequest $request, Project $project): RedirectResponse
+    {
+        $project->update($request->validated());
+
+        return redirect()->route('projects.show', $project)
+            ->with('success', 'Project updated successfully.');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Project $project): RedirectResponse
+    {
+        Gate::authorize('delete', $project);
+        $project->delete();
+
+        return redirect()->route('projects.index')
+            ->with('success', 'Project deleted successfully.');
+    }
+}

@@ -1,11 +1,14 @@
 @extends('layouts.app')
 
+@section('title', 'Log in')
+
 @section('content')
 <div class="row justify-content-center">
     <div class="col-md-7 col-lg-5">
-        <div class="card shadow-sm">
+        <div class="card auth-card">
             <div class="card-body p-4">
                 <h1 class="h3 mb-4">Log in to TaskTrack</h1>
+                <p class="auth-intro">Welcome back. Sign in to continue with your projects.</p>
 
                 <form method="POST" action="{{ route('login.store') }}">
                     @csrf
@@ -36,8 +39,10 @@
 
                     <button type="submit" class="btn btn-primary w-100">Log in</button>
                 </form>
+                <p class="auth-switch">New to TaskTrack? <a href="{{ route('register') }}">Create an account</a></p>
             </div>
         </div>
     </div>
 </div>
+
 @endsection

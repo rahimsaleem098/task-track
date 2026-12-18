@@ -3,35 +3,42 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? config('app.name', 'TaskTrack') }}</title>
+    <title>@yield('title', 'Welcome') | {{ config('app.name', 'TaskTrack') }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ asset('css/tasktrack.css') }}" rel="stylesheet">
 </head>
-<body class="bg-light">
-    <nav class="navbar navbar-dark bg-secondary">
-        <div class="container">
-            <a class="navbar-brand" href="{{ route('home') }}">TaskTrack</a>
+<body class="app-shell">
+    <nav class="navbar navbar-expand-lg app-navbar">
+        <div class="container app-container">
+            <a class="navbar-brand app-brand" href="{{ route('home') }}">
+                <span class="app-brand-mark" aria-hidden="true"><span></span></span>
+                <span>Task<span class="app-brand-accent">Track</span></span>
+            </a>
 
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-3">
                 @auth
-                    <span class="text-white">{{ auth()->user()->name }}</span>
+                    <a href="{{ route('projects.index') }}" class="app-nav-link">My projects</a>
+                    <span class="app-user-name">{{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+                        <button type="submit" class="btn btn-nav-quiet">Log out</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-outline-light btn-sm">Login</a>
-                    <a href="{{ route('register') }}" class="btn btn-light btn-sm">Register</a>
+                    <a href="{{ route('login') }}" class="app-nav-link">Log in</a>
+                    <a href="{{ route('register') }}" class="btn btn-primary">Get started</a>
                 @endauth
             </div>
         </div>
     </nav>
 
-    <main class="container py-5">
+    <main class="container app-container app-main">
         @if (session('success'))
-            <div class="alert alert-success" role="alert">{{ session('success') }}</div>
+            <div class="alert app-alert-success" role="alert">{{ session('success') }}</div>
         @endif
 
         @yield('content')
     </main>
+    @stack('scripts')
 </body>
 </html>
