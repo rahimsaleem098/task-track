@@ -5,19 +5,15 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Models\Project;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ProjectController extends Controller
 {
     public function index(): View
     {
-        $projects = auth()->user()
-            ->projects()
-            ->withCount('tasks')
-            ->latest()
-            ->paginate(10);
+        $projects = auth()->user()->projects()->withCount('tasks')->latest()->paginate(10);
 
         return view('projects.index', compact('projects'));
     }
@@ -31,9 +27,7 @@ class ProjectController extends Controller
     {
         auth()->user()->projects()->create($request->validated());
 
-        return redirect()
-            ->route('projects.index')
-            ->with('success', 'Project created successfully.');
+        return redirect()->route('projects.index')->with('success', 'Project created successfully.');
     }
 
     /**
@@ -64,8 +58,7 @@ class ProjectController extends Controller
     {
         $project->update($request->validated());
 
-        return redirect()->route('projects.show', $project)
-            ->with('success', 'Project updated successfully.');
+        return redirect()->route('projects.show', $project)->with('success', 'Project updated successfully.');
     }
 
     /**

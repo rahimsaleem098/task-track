@@ -5,6 +5,8 @@
 .env.production
 .phpactor.json
 .phpunit.result.cache
+.DAY_1_STUDY_REPORT.md
+.POST_DAY_1_DEVELOPMENT_REPORT.md
 /.codex
 /.cursor/
 /.idea
@@ -21,6 +23,7 @@
 /storage/*.key
 /storage/pail
 /vendor
+/.claude
 _ide_helper.php
 Homestead.json
 Homestead.yaml

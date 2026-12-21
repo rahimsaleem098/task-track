@@ -8,7 +8,7 @@
         <span class="eyebrow"><span class="eyebrow-dot"></span> Your workspace is ready</span>
         <h1>Welcome back,<br><span>{{ auth()->user()->name }}</span></h1>
         <p>Pick up where you left off and keep your projects moving forward.</p>
-        <a href="{{ route('projects.index') }}" class="btn btn-primary btn-lg">Go to my projects <span aria-hidden="true">&rarr;</span></a>
+        <a href="{{ route('dashboard') }}" class="btn btn-primary btn-lg">Open dashboard <span aria-hidden="true">&rarr;</span></a>
     @else
         <div class="hero-copy">
             <span class="eyebrow"><span class="eyebrow-dot"></span> A calmer way to get things done</span>

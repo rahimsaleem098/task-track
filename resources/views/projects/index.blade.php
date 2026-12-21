@@ -45,5 +45,5 @@
     </div>
 @endforelse
 
-{{ $projects->links() }}
+{{ $projects->links('pagination::bootstrap-5') }}
 @endsection

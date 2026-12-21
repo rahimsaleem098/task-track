@@ -15,17 +15,18 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required','string','max:255','regex:/^[\pL\s\'-]+$/u',],
-            'email' => ['required','string','email:rfc','max:255','unique:users,email',],
-            'password' => ['required','confirmed',Password::min(8) ->mixedCase()->numbers()->symbols(),],
+            'name' => ['required', 'string', 'max:255', 'regex:/^[\pL\s\'-]+$/u'],
+            'email' => ['required', 'string', 'email:rfc', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'confirmed', Password::min(8)],
         ];
     }
+
     public function messages(): array
-{
-    return [
-        'name.regex' => 'The name may contain only letters, spaces, apostrophes, and hyphens.',
-        'email.unique' => 'This email address is already registered.',
-        'password.confirmed' => 'The password confirmation does not match.',
-    ];
-}
+    {
+        return [
+            'name.regex' => 'The name may contain only letters, spaces, apostrophes, and hyphens.',
+            'email.unique' => 'This email address is already registered.',
+            'password.confirmed' => 'The password confirmation does not match.',
+        ];
+    }
 }

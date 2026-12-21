@@ -1,29 +1,33 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
 Route::middleware('guest')->group(function (): void {
-    Route::get('/register', [AuthController::class, 'showRegistrationForm'])
-        ->name('register');
+    Route::get('/register', [AuthController::class, 'showRegistrationForm'])->name('register');
 
-    Route::post('/register', [AuthController::class, 'register'])
-        ->name('register.store');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
 
-    Route::get('/login', [AuthController::class, 'showLoginForm'])
-        ->name('login');
+    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 
-    Route::post('/login', [AuthController::class, 'login'])
-        ->name('login.store');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 });
 
-Route::post('/logout', [AuthController::class, 'logout'])
-    ->middleware('auth')
-    ->name('logout');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::resource('projects', ProjectController::class)
-    ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])
-    ->middleware('auth');
+Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('auth')->name('dashboard');
+
+Route::resource('projects', ProjectController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->middleware('auth');
+
+Route::middleware('auth')->prefix('projects/{project}')->name('projects.')->group(function (): void {
+    Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
+    Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
+    Route::put('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
+    Route::patch('/tasks/{task}/status', [TaskController::class, 'updateStatus'])->name('tasks.status');
+    Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+});
