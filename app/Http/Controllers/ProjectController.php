@@ -6,16 +6,42 @@ use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Models\Project;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ProjectController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $projects = auth()->user()->projects()->withCount('tasks')->latest()->paginate(10);
+        $userProjects = auth()->user()->projects();
+        $filters = ['all', 'active', 'completed', 'overdue'];
+        $filter = $request->query('filter', 'all');
 
-        return view('projects.index', compact('projects'));
+        if (! in_array($filter, $filters, true)) {
+            $filter = 'all';
+        }
+
+        $projects = (clone $userProjects)
+            ->withCount('tasks')
+            ->when($filter === 'active', fn ($query) => $query->where('status', 'active'))
+            ->when($filter === 'completed', fn ($query) => $query->where('status', 'completed'))
+            ->when($filter === 'overdue', fn ($query) => $query
+                ->where('status', 'active')
+                ->whereDate('deadline', '<', today()))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        $projectCounts = [
+            'all' => (clone $userProjects)->count(),
+            'active' => (clone $userProjects)->where('status', 'active')->count(),
+            'completed' => (clone $userProjects)->where('status', 'completed')->count(),
+            'overdue' => (clone $userProjects)->where('status', 'active')
+                ->whereDate('deadline', '<', today())->count(),
+        ];
+
+        return view('projects.index', compact('projects', 'filter', 'projectCounts'));
     }
 
     public function create(): View

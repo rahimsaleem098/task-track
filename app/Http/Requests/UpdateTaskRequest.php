@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Project;
 use App\Models\Task;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class UpdateTaskRequest extends FormRequest
 {
@@ -29,11 +30,24 @@ class UpdateTaskRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:5000'],
+            'title' => ['required', 'string', 'max:50'],
+            'description' => ['nullable', 'string', 'max:500'],
             'priority' => ['required', 'in:low,medium,high'],
             'status' => ['required', 'in:todo,in_progress,done'],
             'due_date' => ['nullable', 'date'],
         ];
+    }
+
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            $task = $this->route('task');
+
+            if ($task instanceof Task
+                && $task->status === 'done'
+                && $this->input('due_date') !== optional($task->due_date)->format('Y-m-d')) {
+                $validator->errors()->add('due_date', 'Reopen this task before changing its due date.');
+            }
+        }];
     }
 }

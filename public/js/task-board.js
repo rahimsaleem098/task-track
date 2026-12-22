@@ -9,6 +9,8 @@
     const taskModal = bootstrap.Modal.getOrCreateInstance(modalElement);
     const taskForm = document.getElementById('task-form');
     const taskTitle = document.getElementById('task-modal-title');
+    const taskDueDate = document.getElementById('task-due-date');
+    const taskDeadlineLockMessage = document.getElementById('task-deadline-lock-message');
     const submitButton = document.getElementById('task-submit-button');
     const boardMessage = document.getElementById('task-board-message');
     const taskColumns = document.getElementById('task-columns');
@@ -244,6 +246,8 @@
     function resetTaskForm() {
         taskForm.reset();
         taskForm.dataset.taskId = '';
+        taskDueDate.disabled = false;
+        taskDeadlineLockMessage.classList.add('d-none');
         taskTitle.textContent = 'Add a task';
         submitButton.textContent = 'Save task';
         formMessage.textContent = '';
@@ -286,6 +290,8 @@
         taskForm.elements.namedItem('priority').value = task.priority;
         taskForm.elements.namedItem('status').value = task.status;
         taskForm.elements.namedItem('due_date').value = task.due_date ?? '';
+        taskDueDate.disabled = task.status === 'done';
+        taskDeadlineLockMessage.classList.toggle('d-none', task.status !== 'done');
         taskModal.show();
     }
 
@@ -301,6 +307,10 @@
         const formData = new FormData(taskForm);
         const data = Object.fromEntries(formData.entries());
         delete data._token;
+
+        if (taskId && taskDueDate.disabled) {
+            data.due_date = tasksById.get(Number(taskId))?.due_date ?? '';
+        }
 
         const url = taskId
             ? board.dataset.updateUrl.replace('TASK_ID', encodeURIComponent(taskId))

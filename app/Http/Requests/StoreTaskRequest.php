@@ -27,8 +27,8 @@ class StoreTaskRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:5000'],
+            'title' => ['required', 'string', 'max:50'],
+            'description' => ['nullable', 'string', 'max:500'],
             'priority' => ['required', 'in:low,medium,high'],
             'status' => ['required', 'in:todo,in_progress,done'],
             'due_date' => ['nullable', 'date'],

@@ -35,12 +35,11 @@
         <p class="dashboard-stat-number">{{ number_format($tasksByStatus['in_progress']) }}</p>
         <span class="dashboard-stat-note">Tasks being worked on</span>
     </article>
-
     <article class="dashboard-stat-card dashboard-stat-alert">
         <div class="dashboard-stat-icon stat-icon-overdue" aria-hidden="true">!</div>
-        <p class="dashboard-stat-label">Overdue tasks</p>
-        <p class="dashboard-stat-number">{{ number_format($overdueTaskCount) }}</p>
-        <span class="dashboard-stat-note">Past due and not completed</span>
+        <p class="dashboard-stat-label">Overdue projects</p>
+        <p class="dashboard-stat-number">{{ number_format($overdueProjectCount) }}</p>
+        <span class="dashboard-stat-note">Past due and still active</span>
     </article>
 </section>
 
@@ -81,7 +80,6 @@
 
         @forelse ($projects as $project)
             <a href="{{ route('projects.show', $project) }}" class="dashboard-project-row">
-                <span class="dashboard-project-mark" aria-hidden="true">{{ strtoupper(mb_substr($project->name, 0, 1)) }}</span>
                 <span class="dashboard-project-copy">
                     <strong>{{ $project->name }}</strong>
                     <small>{{ $project->tasks_count }} {{ \Illuminate\Support\Str::plural('task', $project->tasks_count) }}</small>
@@ -93,6 +91,39 @@
             <div class="dashboard-empty-state">
                 <p>You do not have a project yet.</p>
                 <a href="{{ route('projects.create') }}">Create your first project</a>
+            </div>
+        @endforelse
+    </section>
+
+    <section class="dashboard-panel dashboard-deadlines-panel" aria-labelledby="project-deadlines-heading">
+        <div class="dashboard-panel-heading">
+            <div>
+                <h2 id="project-deadlines-heading">Project deadlines</h2>
+                <p>Deadlines for your active projects</p>
+            </div>
+            <span class="overdue-count-pill">{{ $overdueProjectCount }} overdue</span>
+        </div>
+
+        @forelse ($projectsWithDeadlines as $project)
+            <a href="{{ route('projects.show', $project) }}" class="dashboard-deadline-row">
+                <span class="overdue-indicator {{ $project->is_overdue ? '' : 'is-upcoming' }}" aria-hidden="true"></span>
+                <span class="dashboard-project-copy">
+                    <strong>{{ $project->name }}</strong>
+                    <small>
+                        @if ($project->is_overdue)
+                            Overdue by {{ $project->deadline->diffInDays(today()) }} {{ \Illuminate\Support\Str::plural('day', $project->deadline->diffInDays(today())) }}
+                        @elseif ($project->deadline->isToday())
+                            Due today
+                        @else
+                            Due {{ $project->deadline->diffForHumans() }}
+                        @endif
+                    </small>
+                </span>
+                <time datetime="{{ $project->deadline->toDateString() }}">{{ $project->deadline->format('M j, Y') }}</time>
+            </a>
+        @empty
+            <div class="dashboard-empty-state dashboard-empty-positive">
+                <p>No active project deadlines are set.</p>
             </div>
         @endforelse
     </section>
@@ -117,7 +148,7 @@
             </a>
         @empty
             <div class="dashboard-empty-state dashboard-empty-positive">
-                <p>You’re all caught up. No overdue tasks.</p>
+                <p>You are all caught up. No overdue tasks.</p>
             </div>
         @endforelse
     </section>

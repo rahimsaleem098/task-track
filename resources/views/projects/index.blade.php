@@ -12,6 +12,16 @@
     <a href="{{ route('projects.create') }}" class="btn btn-primary btn-new-project"><span aria-hidden="true">+</span> New project</a>
 </div>
 
+<nav class="project-filters" aria-label="Filter projects by status">
+    @foreach (['all' => 'All', 'active' => 'Active', 'completed' => 'Completed', 'overdue' => 'Overdue'] as $key => $label)
+        <a href="{{ route('projects.index', ['filter' => $key]) }}"
+            class="project-filter-link {{ $filter === $key ? 'is-active' : '' }}"
+            @if ($filter === $key) aria-current="page" @endif>
+            {{ $label }} <span>{{ $projectCounts[$key] }}</span>
+        </a>
+    @endforeach
+</nav>
+
 @forelse ($projects as $project)
     <article class="project-card">
         <div class="project-card-main">
@@ -39,9 +49,14 @@
 @empty
     <div class="empty-state">
         <div class="empty-state-icon" aria-hidden="true">+</div>
-        <h2>Your first project starts here</h2>
-        <p>Create a project to collect related tasks and track your progress.</p>
-        <a href="{{ route('projects.create') }}" class="btn btn-primary">Create a project</a>
+        @if ($filter === 'all')
+            <h2>Your first project starts here</h2>
+            <p>Create a project to collect related tasks and track your progress.</p>
+            <a href="{{ route('projects.create') }}" class="btn btn-primary">Create a project</a>
+        @else
+            <h2>No {{ strtolower($filter) }} projects found</h2>
+            <p>Try another category or change a project’s status or deadline.</p>
+        @endif
     </div>
 @endforelse
 

@@ -107,12 +107,12 @@
                     <div id="task-form-message" class="alert alert-danger d-none" role="alert"></div>
                     <div class="mb-3">
                         <label for="task-title" class="form-label">Title</label>
-                        <input id="task-title" name="title" class="form-control" maxlength="255" required>
+                        <input id="task-title" name="title" class="form-control" maxlength="50" required>
                         <div class="invalid-feedback" data-error-for="title"></div>
                     </div>
                     <div class="mb-3">
                         <label for="task-description" class="form-label">Description</label>
-                        <textarea id="task-description" name="description" rows="3" maxlength="5000" class="form-control"></textarea>
+                        <textarea id="task-description" name="description" rows="3" maxlength="500" class="form-control"></textarea>
                         <div class="invalid-feedback" data-error-for="description"></div>
                     </div>
                     <div class="row g-3">
@@ -138,6 +138,7 @@
                             <label for="task-due-date" class="form-label">Due date <span class="text-secondary fw-normal">(optional)</span></label>
                             <input id="task-due-date" name="due_date" type="date" class="form-control">
                             <div class="invalid-feedback" data-error-for="due_date"></div>
+                            <div id="task-deadline-lock-message" class="form-text d-none">Reopen this task before changing its due date.</div>
                         </div>
                     </div>
                 </div>

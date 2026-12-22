@@ -21,6 +21,20 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        $projectsWithDeadlines = Project::query()
+            ->where('user_id', $userId)
+            ->where('status', 'active')
+            ->whereNotNull('deadline')
+            ->orderBy('deadline')
+            ->limit(5)
+            ->get(['id', 'name', 'deadline']);
+
+        $overdueProjectCount = Project::query()
+            ->where('user_id', $userId)
+            ->where('status', 'active')
+            ->whereDate('deadline', '<', today())
+            ->count();
+
         $tasksOwnedByUser = static function (Builder $query) use ($userId): void {
             $query->where('user_id', $userId);
         };
@@ -62,6 +76,8 @@ class DashboardController extends Controller
 
         return view('dashboard', compact(
             'projects',
+            'projectsWithDeadlines',
+            'overdueProjectCount',
             'totalProjects',
             'totalTasks',
             'tasksByStatus',

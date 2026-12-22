@@ -158,6 +158,11 @@ body.app-shell {
 .project-card { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; margin-bottom: .9rem; padding: 1.35rem 1.45rem; border: 1px solid var(--tt-line); border-radius: 17px; background: var(--tt-white); box-shadow: 0 4px 14px rgba(21, 43, 59, .025); transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
 .project-card:hover { transform: translateY(-2px); border-color: rgba(32, 216, 135, .55); box-shadow: var(--tt-shadow); }
 .project-card-main { min-width: 0; flex: 1; }
+.project-filters { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 1.1rem; padding: .35rem; border: 1px solid var(--tt-line); border-radius: 13px; background: rgba(255, 255, 255, .78); }
+.project-filter-link { display: inline-flex; align-items: center; gap: .45rem; padding: .55rem .8rem; border-radius: 9px; color: var(--tt-muted); font-size: .82rem; font-weight: 700; text-decoration: none; }
+.project-filter-link:hover { color: var(--tt-primary-dark); background: #f1faf5; }
+.project-filter-link.is-active { color: var(--tt-primary-dark); background: #e8fbf2; }
+.project-filter-link span { color: inherit; opacity: .75; font-size: .72rem; }
 .project-title-line { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
 .project-title { color: var(--tt-navy); font-size: 1.08rem; font-weight: 750; letter-spacing: -.025em; }
 .project-title a { color: inherit; text-decoration: none; }
@@ -263,17 +268,19 @@ body.app-shell {
 .dashboard-status-row { display: flex; align-items: center; justify-content: space-between; padding: .72rem .8rem; border: 1px solid #edf2ef; border-radius: 11px; background: #fbfdfc; }
 .dashboard-status-label { display: inline-flex; align-items: center; gap: .55rem; color: #50616c; font-size: .82rem; }
 .dashboard-status-row strong { color: var(--tt-navy); font-size: .9rem; }
-.dashboard-project-row, .dashboard-overdue-row { display: flex; align-items: center; gap: .7rem; min-width: 0; padding: .72rem 0; border-top: 1px solid #eef2ef; color: inherit; text-decoration: none; }
-.dashboard-project-row:hover .dashboard-project-copy strong, .dashboard-overdue-row:hover .dashboard-project-copy strong { color: var(--tt-primary-dark); }
+.dashboard-project-row, .dashboard-overdue-row, .dashboard-deadline-row { display: flex; align-items: center; gap: .7rem; min-width: 0; padding: .72rem 0; border-top: 1px solid #eef2ef; color: inherit; text-decoration: none; }
+.dashboard-project-row:hover .dashboard-project-copy strong, .dashboard-overdue-row:hover .dashboard-project-copy strong, .dashboard-deadline-row:hover .dashboard-project-copy strong { color: var(--tt-primary-dark); }
 .dashboard-project-mark { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border-radius: 11px; background: #e8fbf2; color: var(--tt-primary-dark); font-size: .78rem; font-weight: 800; }
 .dashboard-project-copy { display: grid; min-width: 0; flex: 1; gap: .1rem; }
 .dashboard-project-copy strong { overflow: hidden; color: var(--tt-navy); font-size: .8rem; text-overflow: ellipsis; white-space: nowrap; }
 .dashboard-project-copy small { color: var(--tt-muted); font-size: .68rem; }
 .dashboard-project-row .status-pill { font-size: .62rem; }
 .dashboard-project-arrow { color: #96a49d; font-size: 1rem; }
-.dashboard-overdue-panel { grid-column: 1 / -1; }
+.dashboard-overdue-panel { grid-column: auto; }
 .overdue-count-pill { padding: .32rem .58rem; border-radius: 99px; background: #fff0eb; color: #a94736; font-size: .67rem; font-weight: 750; }
 .overdue-indicator { flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: #dc755f; }
+.overdue-indicator.is-upcoming { background: var(--tt-primary-strong); }
+.dashboard-deadline-row time { flex: 0 0 auto; color: var(--tt-muted); font-size: .72rem; font-weight: 700; }
 .dashboard-overdue-row time { flex: 0 0 auto; color: #a94736; font-size: .72rem; font-weight: 700; }
 .dashboard-empty-state { padding: 1.2rem .5rem; color: var(--tt-muted); font-size: .8rem; text-align: center; }
 .dashboard-empty-state p { margin: 0; }

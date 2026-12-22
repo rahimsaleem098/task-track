@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Project;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class UpdateProjectRequest extends FormRequest
 {
@@ -26,8 +27,8 @@ class UpdateProjectRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:2500'],
+            'name' => ['required', 'string', 'max:50'],
+            'description' => ['nullable', 'string', 'max:500'],
             'deadline' => ['nullable', 'date'],
             'status' => ['required', 'in:active,completed'],
         ];
@@ -38,5 +39,18 @@ class UpdateProjectRequest extends FormRequest
         return [
             'status.in' => 'The project status must be active or completed.',
         ];
+    }
+
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            $project = $this->route('project');
+
+            if ($project instanceof Project
+                && $project->status === 'completed'
+                && $this->input('deadline') !== optional($project->deadline)->format('Y-m-d')) {
+                $validator->errors()->add('deadline', 'Reopen this project before changing its deadline.');
+            }
+        }];
     }
 }
