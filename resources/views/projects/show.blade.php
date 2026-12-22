@@ -5,7 +5,7 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
     <div>
-        <a href="{{ route('projects.index') }}" class="text-decoration-none">&larr; All projects</a>
+        <a href="{{ route('projects.index') }}" class="btn btn-outline-success">&larr; All projects</a>
         <h1 class="h2 mt-2 mb-1">{{ $project->name }}</h1>
         <span class="badge text-bg-{{ $project->status === 'active' ? 'primary' : 'success' }}">
             {{ ucfirst($project->status) }}

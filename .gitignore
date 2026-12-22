@@ -24,6 +24,8 @@
 /storage/pail
 /vendor
 /.claude
+/DAY_1_STUDY_REPORT.md
+/POST_DAY_1_DEVELOPMENT_REPORT.md
 _ide_helper.php
 Homestead.json
 Homestead.yaml
