@@ -15,7 +15,7 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255', 'regex:/^[\pL\s\'-]+$/u'],
+            'name' => ['required', 'string', 'max:30', 'regex:/^[\pL\s\'-]+$/u'],
             'email' => ['required', 'string', 'email:rfc', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)],
         ];
@@ -25,6 +25,7 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name.regex' => 'The name may contain only letters, spaces, apostrophes, and hyphens.',
+            'name.max' => 'The name may not exceed 30 characters.',
             'email.unique' => 'This email address is already registered.',
             'password.confirmed' => 'The password confirmation does not match.',
         ];

@@ -15,7 +15,7 @@
 
                     <div class="mb-3">
                         <label for="name" class="form-label">Name</label>
-                        <input id="name" name="name" type="text"
+                        <input id="name" maxlength="30" name="name" type="text"
                             class="form-control @error('name') is-invalid @enderror"
                             value="{{ old('name') }}" required autofocus>
                         <div id="name-warning" class="text-danger small d-none">
