@@ -60,8 +60,7 @@ body.app-shell {
 .app-brand-mark::before { width: 16px; height: 4px; }
 .app-brand-mark::after { width: 4px; height: 16px; }
 .app-nav-link, .app-user-name { color: var(--tt-muted); font-size: .9rem; text-decoration: none; }
-.app-nav-link:hover { color: var(--tt-primary-dark); }
-.app-user-name { color: var(--tt-ink); font-weight: 650; }
+.app-nav-link:hover { color: var(--tt-primary-dark);   }
 .btn { border-radius: 8px; font-weight: 650; transition: background-color .18s ease, border-color .18s ease, color .18s ease; }
 .btn:hover { transform: none; }
 .btn-primary {

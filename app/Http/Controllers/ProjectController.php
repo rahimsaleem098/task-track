@@ -14,7 +14,7 @@ class ProjectController extends Controller
 {
     public function index(Request $request): View
     {
-        $userProjects = auth()->user()->projects();
+        $userProjects = $request->user()->projects();
         $filters = ['all', 'active', 'completed', 'overdue'];
         $filter = $request->query('filter', 'all');
 
@@ -51,7 +51,7 @@ class ProjectController extends Controller
 
     public function store(StoreProjectRequest $request): RedirectResponse
     {
-        auth()->user()->projects()->create($request->validated());
+       $request->user()->projects()->create($request->validated());
 
         return redirect()->route('projects.index')->with('success', 'Project created successfully.');
     }

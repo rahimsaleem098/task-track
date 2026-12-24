@@ -7,12 +7,12 @@ use App\Models\Task;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
-
+use Illuminate\Support\Facades\Auth;
 class DashboardController extends Controller
 {
     public function index(): View
     {
-        $userId = auth()->id();
+        $userId = Auth::id();
 
         $projects = Project::query()
             ->where('user_id', $userId)
