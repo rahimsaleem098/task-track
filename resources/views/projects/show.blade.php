@@ -109,11 +109,13 @@
                         <label for="task-title" class="form-label">Title</label>
                         <input id="task-title" name="title" class="form-control" maxlength="50" required>
                         <div class="invalid-feedback" data-error-for="title"></div>
+                        <span class="span-max">Max 50 characters</span>
                     </div>
                     <div class="mb-3">
                         <label for="task-description" class="form-label">Description</label>
                         <textarea id="task-description" name="description" rows="3" maxlength="500" class="form-control"></textarea>
                         <div class="invalid-feedback" data-error-for="description"></div>
+                        <span class="span-max">Max 500 characters</span>
                     </div>
                     <div class="row g-3">
                         <div class="col-sm-6">

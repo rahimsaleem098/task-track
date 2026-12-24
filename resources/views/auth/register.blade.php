@@ -51,8 +51,13 @@
 
                     <div class="mb-3">
                         <label for="password" class="form-label">Password</label>
-                        <input id="password" name="password" type="password" autocomplete="new-password"
-                            class="form-control @error('password') is-invalid @enderror" required>
+                        <div class="password-field">
+                            <input id="password" name="password" type="password" autocomplete="new-password"
+                                class="form-control @error('password') is-invalid @enderror" required>
+                            <button type="button" class="password-toggle" data-password-toggle="password" aria-label="Show password" aria-pressed="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
                             <div id="password-strength" class="small mt-1"></div>
                         @error('password')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -61,8 +66,13 @@
 
                     <div class="mb-4">
                         <label for="password_confirmation" class="form-label">Confirm password</label>
-                        <input id="password_confirmation" name="password_confirmation" type="password"
-                            class="form-control" required>
+                        <div class="password-field">
+                            <input id="password_confirmation" name="password_confirmation" type="password"
+                                class="form-control" required>
+                            <button type="button" class="password-toggle" data-password-toggle="password_confirmation" aria-label="Show confirm password" aria-pressed="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
                             <div id="password-match-warning" class="small mt-1"></div>
                             <script>
                                 const confirmationInput = document.getElementById('password_confirmation');

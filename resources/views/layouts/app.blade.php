@@ -43,5 +43,20 @@
     </main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     @stack('scripts')
+    <script>
+        document.addEventListener('click', function (event) {
+            const toggle = event.target.closest('[data-password-toggle]');
+
+            if (!toggle) {
+                return;
+            }
+
+            const input = document.getElementById(toggle.dataset.passwordToggle);
+            const shouldShow = input.type === 'password';
+            input.type = shouldShow ? 'text' : 'password';
+            toggle.setAttribute('aria-pressed', String(shouldShow));
+            toggle.setAttribute('aria-label', `${shouldShow ? 'Hide' : 'Show'} ${input.name === 'password_confirmation' ? 'confirm password' : 'password'}`);
+        });
+    </script>
 </body>
 </html>

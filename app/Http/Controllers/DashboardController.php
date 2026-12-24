@@ -74,15 +74,7 @@ class DashboardController extends Controller
             ->limit(5)
             ->get(['id', 'project_id', 'title', 'due_date']);
 
-        return view('dashboard', compact(
-            'projects',
-            'projectsWithDeadlines',
-            'overdueProjectCount',
-            'totalProjects',
-            'totalTasks',
-            'tasksByStatus',
-            'overdueTaskCount',
-            'overdueTasks',
+        return view('dashboard', compact('projects','projectsWithDeadlines','overdueProjectCount','totalProjects','totalTasks','tasksByStatus','overdueTaskCount','overdueTasks',
         ));
     }
 }

@@ -4,6 +4,7 @@
         class="form-control @error('name') is-invalid @enderror"
         maxlength="50"
         value="{{ old('name', $project->name ?? '') }}" required autofocus>
+        <span class="span-max">Max 50 characters</span>
     @error('name')
         <div class="invalid-feedback">{{ $message }}</div>
     @enderror
@@ -14,6 +15,7 @@
     <textarea id="description" name="description" rows="4"
         maxlength="500"
         class="form-control @error('description') is-invalid @enderror">{{ old('description', $project->description ?? '') }}</textarea>
+        <span class="span-max">Max 500 characters</span>
     @error('description')
         <div class="invalid-feedback">{{ $message }}</div>
     @enderror
