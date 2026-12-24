@@ -1,58 +1,130 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# TaskTrack
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+TaskTrack is a Laravel project and task management app. Users can create projects, organize each project's tasks, and review progress and deadlines from a dashboard.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Manual registration, login, remember-me, and logout
+- Project create, view, edit, and delete operations
+- Project filters for all, active, completed, and overdue projects
+- Task board grouped by to do, in progress, and done
+- AJAX task creation, editing, deletion, and status updates without a full page reload
+- Task title search and status/priority filters
+- Validation, authorization policies, and user-owned project access
+- Dashboard totals, task status counts, overdue tasks, and project deadlines
+- Bootstrap 5 interface with responsive custom styling
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Requirements
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.3 or later
+- Composer
+- Node.js and npm
+- A database supported by Laravel (this project can use MySQL or SQLite)
 
-## Learning Laravel
+## Local setup
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. Install PHP and JavaScript dependencies:
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+   ```bash
+   composer install
+   npm install
+   ```
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+2. Create the local environment file and application key:
 
-## Agentic Development
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+   On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
+
+3. Configure the database in `.env`.
+
+   For MySQL, set the connection details, for example:
+
+   ```dotenv
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=task_track
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+   Create the `task_track` database in MySQL before migrating. Alternatively, configure SQLite and ensure the SQLite database file exists.
+
+4. Create the tables:
+
+   ```bash
+   php artisan migrate
+   ```
+
+5. Build the frontend assets and start the local server:
+
+   ```bash
+   npm run build
+   php artisan serve
+   ```
+
+   Open the URL printed by `php artisan serve`, usually `http://127.0.0.1:8000`.
+
+## Sample data
+
+To insert the demo user, five projects, and ten tasks for each project:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan db:seed
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+The seeder creates `demo@tasktrack.test`. The user factory's default password is `password`. This account is for local development only.
 
-## Contributing
+To drop all tables, rebuild the schema, and seed again, use:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+php artisan migrate:fresh --seed
+```
 
-## Code of Conduct
+**Warning:** `migrate:fresh` deletes all tables and data in the database configured by `.env`. Use it only when you intend to reset that database.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Main routes
 
-## Security Vulnerabilities
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/` | Welcome page for guests; dashboard redirect for signed-in users |
+| `GET`, `POST` | `/register` | Registration form and submission |
+| `GET`, `POST` | `/login` | Login form and submission |
+| `POST` | `/logout` | Log out the current user |
+| `GET` | `/dashboard` | Dashboard summary |
+| `GET`, `POST` | `/projects` | List projects and create a project |
+| `GET` | `/projects/create` | Show the project creation form |
+| `GET`, `PUT`, `DELETE` | `/projects/{project}` | View, update, or delete a project |
+| `GET` | `/projects/{project}/edit` | Show the project edit form |
+| `GET` | `/projects/{project}/tasks` | Fetch that project's tasks as JSON |
+| `POST` | `/projects/{project}/tasks` | Create a task and return JSON |
+| `PUT` | `/projects/{project}/tasks/{task}` | Update a task and return JSON |
+| `PATCH` | `/projects/{project}/tasks/{task}/status` | Update task status and return JSON |
+| `DELETE` | `/projects/{project}/tasks/{task}` | Delete a task and return JSON |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Project and task routes require authentication. Policies check that the signed-in user owns the project and that a task belongs to the project being accessed.
 
-## License
+## Validation and status rules
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Project name and task title: maximum 50 characters
+- Project and task description: maximum 500 characters
+- Project status: `active` or `completed`
+- Task priority: `low`, `medium`, or `high`
+- Task status: `todo`, `in_progress`, or `done`
+- Completed projects cannot have their deadline changed until reopened.
+- Completed tasks cannot have their due date changed until reopened.
+
+## Useful development commands
+
+```bash
+php artisan route:list
+php artisan migrate:status
+php artisan db:seed
+npm run dev
+```
+
+`npm run dev` starts Vite's development server for frontend assets. The UI currently loads Bootstrap 5 from its CDN.

@@ -17,12 +17,19 @@
                 <span>Task<span class="app-brand-accent">Track</span></span>
             </a>
 
-            <div class="d-flex align-items-center gap-3">
+            <button class="navbar-toggler app-navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#tasktrack-navbar" aria-controls="tasktrack-navbar" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-end" id="tasktrack-navbar">
+                <div class="navbar-nav align-items-lg-center gap-lg-3 app-navbar-links">
                 @auth
                     <a href="{{ route('dashboard') }}" class="app-nav-link">Dashboard</a>
                     <a href="{{ route('projects.index') }}" class="app-nav-link">My projects</a>
                     <span class="app-user-name">{{ auth()->user()->name }}</span>
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}" class="app-logout-form">
                         @csrf
                         <button type="submit" class="btn btn-nav-quiet">Log out</button>
                     </form>
@@ -30,6 +37,7 @@
                     <a href="{{ route('login') }}" class="app-nav-link">Log in</a>
                     <a href="{{ route('register') }}" class="btn btn-primary">Get started</a>
                 @endauth
+                </div>
             </div>
         </div>
     </nav>
