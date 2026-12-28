@@ -34,4 +34,8 @@ class User extends Authenticatable
     {
         return $this->hasMany(Project::class);
     }
+    public function assignedTasks(): HasMany
+{
+    return $this->hasMany(Task::class, 'assigned_to');
+}
 }

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
-#[Fillable(['project_id', 'title', 'description', 'priority', 'status', 'due_date'])]
+#[Fillable(['project_id', 'title', 'description', 'priority', 'status', 'due_date','assigned_to'])]
 class Task extends Model
 {
     /** @use HasFactory<TaskFactory> */
@@ -28,7 +28,10 @@ class Task extends Model
     {
         return $this->belongsTo(Project::class);
     }
-
+    public function assignee(): BelongsTo
+{
+    return $this->belongsTo(User::class, 'assigned_to');
+}
     public function scopeStatus(Builder $query, string $status): void
     {
         $query->where('status', $status);

@@ -35,6 +35,7 @@ class UpdateTaskRequest extends FormRequest
             'priority' => ['required', 'in:low,medium,high'],
             'status' => ['required', 'in:todo,in_progress,done'],
             'due_date' => ['nullable', 'date'],
+            'assigned_to' => ['nullable', 'integer', 'exists:users,id'],
         ];
     }
 
