@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Models\Project;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -63,8 +64,9 @@ class ProjectController extends Controller
     {
         Gate::authorize('view', $project);
         $project->loadCount('tasks');
+        $assignableUsers = User::query()->orderBy('name')->get(['id', 'name']);
 
-        return view('projects.show', compact('project'));
+        return view('projects.show', compact('project', 'assignableUsers'));
     }
 
     /**

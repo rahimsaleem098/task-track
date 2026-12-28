@@ -137,6 +137,16 @@
                             <div class="invalid-feedback" data-error-for="status"></div>
                         </div>
                         <div class="col-12">
+                            <label for="task-assigned-to" class="form-label">Assign to <span class="text-secondary fw-normal">(optional)</span></label>
+                            <select id="task-assigned-to" name="assigned_to" class="form-select">
+                                <option value="">Unassigned</option>
+                                @foreach ($assignableUsers as $assignableUser)
+                                    <option value="{{ $assignableUser->id }}">{{ $assignableUser->name }}</option>
+                                @endforeach
+                            </select>
+                            <div class="invalid-feedback" data-error-for="assigned_to"></div>
+                        </div>
+                        <div class="col-12">
                             <label for="task-due-date" class="form-label">Due date <span class="text-secondary fw-normal">(optional)</span></label>
                             <input id="task-due-date" name="due_date" type="date" class="form-control">
                             <div class="invalid-feedback" data-error-for="due_date"></div>

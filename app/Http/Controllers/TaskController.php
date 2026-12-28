@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\TaskAssignedMail;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\TaskIndexRequest;
 use App\Http\Requests\UpdateTaskRequest;
@@ -11,7 +12,9 @@ use App\Models\Project;
 use App\Models\Task;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 
 class TaskController extends Controller
 {
@@ -20,6 +23,7 @@ class TaskController extends Controller
         $filters = $request->validated();
 
         $tasks = $project->tasks()
+            ->with('assignee:id,name')
             ->when($filters['search'] ?? null, function (Builder $query, string $search): void {
                 $query->where('title', 'like', '%'.$search.'%');
             })
@@ -38,16 +42,27 @@ class TaskController extends Controller
 
     public function store(StoreTaskRequest $request, Project $project): JsonResponse
     {
-        $task = $project->tasks()->create($request->validated());
+        $task = DB::transaction(fn (): Task => $project->tasks()->create($request->validated()));
+        $task->load(['assignee:id,name,email', 'project:id,name']);
+
+        if ($task->assignee !== null) {
+            Mail::to($task->assignee->email)->queue((new TaskAssignedMail($task))->afterCommit());
+        }
 
         return TaskResource::make($task)->response()->setStatusCode(201);
     }
 
     public function update(UpdateTaskRequest $request, Project $project, Task $task): JsonResponse
     {
-        $task->update($request->validated());
+        $previousAssigneeId = $task->assigned_to;
+        DB::transaction(fn (): bool => $task->update($request->validated()));
+        $task->refresh()->load(['assignee:id,name,email', 'project:id,name']);
 
-        return TaskResource::make($task->refresh())->response();
+        if ($task->assignee !== null && (int) $task->assigned_to !== (int) $previousAssigneeId) {
+            Mail::to($task->assignee->email)->queue((new TaskAssignedMail($task))->afterCommit());
+        }
+
+        return TaskResource::make($task)->response();
     }
 
     public function updateStatus(

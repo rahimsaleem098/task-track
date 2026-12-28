@@ -10,6 +10,7 @@
     const taskForm = document.getElementById('task-form');
     const taskTitle = document.getElementById('task-modal-title');
     const taskDueDate = document.getElementById('task-due-date');
+    const taskAssignee = document.getElementById('task-assigned-to');
     const taskDeadlineLockMessage = document.getElementById('task-deadline-lock-message');
     const submitButton = document.getElementById('task-submit-button');
     const boardMessage = document.getElementById('task-board-message');
@@ -119,6 +120,13 @@
             description.className = 'task-card-description';
             description.textContent = task.description;
             card.append(description);
+        }
+
+        if (task.assignee) {
+            const assignee = document.createElement('p');
+            assignee.className = 'task-card-assignee';
+            assignee.textContent = `Assigned to ${task.assignee.name}`;
+            card.append(assignee);
         }
 
         const footer = document.createElement('div');
@@ -290,6 +298,7 @@
         taskForm.elements.namedItem('priority').value = task.priority;
         taskForm.elements.namedItem('status').value = task.status;
         taskForm.elements.namedItem('due_date').value = task.due_date ?? '';
+        taskAssignee.value = task.assigned_to ?? '';
         taskDueDate.disabled = task.status === 'done';
         taskDeadlineLockMessage.classList.toggle('d-none', task.status !== 'done');
         taskModal.show();

@@ -216,6 +216,7 @@ body.app-shell {
 .task-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
 .task-card-title { margin: 0; overflow-wrap: anywhere; color: var(--tt-navy); font-size: .88rem; font-weight: 750; line-height: 1.45; }
 .task-card-description { margin: .45rem 0 0; color: var(--tt-muted); font-size: .78rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.task-card-assignee { margin: .45rem 0 0; color: var(--tt-muted); font-size: .7rem; }
 .priority-pill { flex: 0 0 auto; padding: .24rem .48rem; border-radius: 99px; font-size: .63rem; font-weight: 800; text-transform: capitalize; }
 .priority-low { color: #526776; background: #edf0f1; }
 .priority-medium { color: #80683a; background: #f4f0e6; }
