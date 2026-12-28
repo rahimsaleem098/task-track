@@ -192,6 +192,17 @@ body.app-shell {
 .page-link:focus { box-shadow: 0 0 0 .2rem rgba(40, 116, 81, .12); }
 .active > .page-link, .page-link.active { border-color: var(--tt-primary); background: var(--tt-primary); color: #fff; }
 .project-detail-card { padding: 1.5rem; border: 1px solid var(--tt-line); border-radius: 17px; background: white; box-shadow: 0 8px 26px rgba(21, 43, 59, .05); }
+.management-section { padding: 1.25rem; border: 1px solid var(--tt-line); border-radius: 12px; background: var(--tt-white); }
+.management-section-heading { margin-bottom: 1rem; }
+.management-section-heading h2, .role-permission-card h3 { margin: 0; color: var(--tt-navy); font-size: 1.1rem; font-weight: 750; }
+.management-section-heading p { margin: .3rem 0 0; color: var(--tt-muted); font-size: .82rem; }
+.management-table th { color: var(--tt-muted); font-size: .76rem; font-weight: 700; }
+.role-permission-card { height: 100%; padding: 1.1rem; border: 1px solid var(--tt-line); border-radius: 10px; }
+.management-permission-row { display: flex; align-items: flex-start; gap: .55rem; padding: .65rem 0; border-top: 1px solid var(--tt-line); }
+.management-permission-row .form-check-input { flex: 0 0 auto; margin-top: .2rem; }
+.management-permission-row .form-check-label { display: grid; gap: .1rem; }
+.management-permission-row strong { color: var(--tt-ink); font-size: .82rem; font-weight: 650; }
+.management-permission-row small { color: var(--tt-muted); font-size: .7rem; }
 
 /* AJAX task board */
 .task-board { margin-top: 2.5rem; }

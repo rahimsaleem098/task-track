@@ -28,6 +28,9 @@
                 @auth
                     <a href="{{ route('dashboard') }}" class="app-nav-link">Dashboard</a>
                     <a href="{{ route('projects.index') }}" class="app-nav-link">My projects</a>
+                    @if (auth()->user()->hasPermission('users.manage_roles') || auth()->user()->hasPermission('roles.manage_permissions'))
+                        <a href="{{ route('management.index') }}" class="app-nav-link">Access control</a>
+                    @endif
                     <span class="app-user-name">{{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}" class="app-logout-form">
                         @csrf

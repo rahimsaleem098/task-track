@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\RoleManagementController;
 use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,12 @@ Route::middleware('guest')->group(function (): void {
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('auth')->name('dashboard');
+
+Route::middleware('auth')->prefix('management')->name('management.')->group(function (): void {
+    Route::get('/', [RoleManagementController::class, 'index'])->name('index');
+    Route::patch('/users/{user}/role', [RoleManagementController::class, 'updateUserRole'])->name('users.role');
+    Route::put('/roles/{role}/permissions', [RoleManagementController::class, 'updateRolePermissions'])->name('roles.permissions');
+});
 
 Route::resource('projects', ProjectController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->middleware('auth');
 
