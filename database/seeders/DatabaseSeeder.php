@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Project;
+use App\Models\Role;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -17,21 +18,35 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::factory()->create([
-            'name' => 'Demo User',
-            'email' => 'demo@tasktrack.test',
-        ]);
+        $this->call(RolePermissionSeeder::class);
 
-        $projects = Project::factory()
-            ->count(5)
-            ->for($user)
-            ->create();
+        $managerRole = Role::where('slug', 'manager')->firstOrFail();
+        $employeeRole = Role::where('slug', 'employee')->firstOrFail();
 
-        $projects->each(function (Project $project): void {
-            Task::factory()
-                ->count(10)
-                ->for($project)
+        User::query()
+            ->whereNull('role_id')
+            ->update(['role_id' => $employeeRole->id]);
+
+        $user = User::firstOrCreate(
+            ['email' => 'demo@tasktrack.test'],
+            ['name' => 'Demo User', 'password' => 'password'],
+        );
+        $user->role()->associate($managerRole);
+        $user->save();
+
+        if (! $user->projects()->exists()) {
+            Project::factory()
+                ->count(5)
+                ->for($user)
                 ->create();
+        }
+
+        $user->projects()->with('tasks')->get()->each(function (Project $project): void {
+            if (! $project->tasks->isEmpty()) {
+                return;
+            }
+
+            Task::factory()->count(10)->for($project)->create();
         });
     }
 }

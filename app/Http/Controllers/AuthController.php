@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,6 +41,9 @@ class AuthController extends Controller
     public function register(RegisterRequest $request): RedirectResponse
     {
         $user = User::create($request->validated());
+        $employeeRole = Role::query()->where('slug', 'employee')->firstOrFail();
+        $user->role()->associate($employeeRole);
+        $user->save();
 
         Auth::login($user);
         $request->session()->regenerate();
