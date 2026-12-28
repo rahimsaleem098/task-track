@@ -12,13 +12,17 @@
         </span>
     </div>
     <div class="d-flex gap-2">
-        <a href="{{ route('projects.edit', $project) }}" class="btn btn-outline-primary">Edit</a>
+        @can('update', $project)
+            <a href="{{ route('projects.edit', $project) }}" class="btn btn-outline-primary">Edit</a>
+        @endcan
+        @can('delete', $project)
         <form method="POST" action="{{ route('projects.destroy', $project) }}"
             onsubmit="return confirm('Delete this project and its tasks?')">
             @csrf
             @method('DELETE')
             <button type="submit" class="btn btn-outline-danger">Delete</button>
         </form>
+        @endcan
     </div>
 </div>
 
@@ -39,14 +43,19 @@
     data-store-url="{{ route('projects.tasks.store', $project) }}"
     data-update-url="{{ route('projects.tasks.update', ['project' => $project, 'task' => 'TASK_ID']) }}"
     data-status-url="{{ route('projects.tasks.status', ['project' => $project, 'task' => 'TASK_ID']) }}"
-    data-delete-url="{{ route('projects.tasks.destroy', ['project' => $project, 'task' => 'TASK_ID']) }}">
+    data-delete-url="{{ route('projects.tasks.destroy', ['project' => $project, 'task' => 'TASK_ID']) }}"
+    data-can-update="{{ auth()->user()->hasPermission('tasks.update') ? 'true' : 'false' }}"
+    data-can-delete="{{ auth()->user()->hasPermission('tasks.delete') ? 'true' : 'false' }}"
+    data-can-update-status="{{ auth()->user()->hasPermission('tasks.update_status') ? 'true' : 'false' }}">
     <div class="task-board-heading">
         <div>
             <h2 class="h4 mb-1">Tasks</h2>
             <p class="text-secondary mb-0">Break this project into clear next steps.</p>
         </div>
-        <button type="button" class="btn btn-primary" id="add-task-button"
-            data-bs-toggle="modal" data-bs-target="#task-modal">+ Add task</button>
+        @can('create', [\App\Models\Task::class, $project])
+            <button type="button" class="btn btn-primary" id="add-task-button"
+                data-bs-toggle="modal" data-bs-target="#task-modal">+ Add task</button>
+        @endcan
     </div>
 
     <div class="task-toolbar">

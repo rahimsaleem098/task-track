@@ -9,9 +9,11 @@
         <h1 class="page-title">Dashboard</h1>
         <p class="page-subtitle">A quick look at the work you have in motion.</p>
     </div>
-    <a href="{{ route('projects.create') }}" class="btn btn-primary btn-new-project">
-        <span aria-hidden="true">+</span> New project
-    </a>
+    @can('create', \App\Models\Project::class)
+        <a href="{{ route('projects.create') }}" class="btn btn-primary btn-new-project">
+            <span aria-hidden="true">+</span> New project
+        </a>
+    @endcan
 </div>
 
 <section class="dashboard-stat-grid" aria-label="Workspace totals">
@@ -90,7 +92,9 @@
         @empty
             <div class="dashboard-empty-state">
                 <p>You do not have a project yet.</p>
-                <a href="{{ route('projects.create') }}">Create your first project</a>
+                @can('create', \App\Models\Project::class)
+                    <a href="{{ route('projects.create') }}">Create your first project</a>
+                @endif
             </div>
         @endforelse
     </section>

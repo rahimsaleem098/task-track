@@ -9,7 +9,9 @@
         <h1 class="page-title">My projects</h1>
         <p class="page-subtitle">Keep your work organized and moving forward.</p>
     </div>
-    <a href="{{ route('projects.create') }}" class="btn btn-primary btn-new-project"><span aria-hidden="true">+</span> New project</a>
+    @can('create', \App\Models\Project::class)
+        <a href="{{ route('projects.create') }}" class="btn btn-primary btn-new-project"><span aria-hidden="true">+</span> New project</a>
+    @endcan
 </div>
 
 <nav class="project-filters" aria-label="Filter projects by status">
@@ -52,7 +54,11 @@
         @if ($filter === 'all')
             <h2>Your first project starts here</h2>
             <p>Create a project to collect related tasks and track your progress.</p>
-            <a href="{{ route('projects.create') }}" class="btn btn-primary">Create a project</a>
+            @can('create', \App\Models\Project::class)
+                <a href="{{ route('projects.create') }}" class="btn btn-primary">Create a project</a>
+            @else
+                <p>No projects are available in this category.</p>
+            @endcan
         @else
             <h2>No {{ strtolower($filter) }} projects found</h2>
             <p>Try another category or change a project’s status or deadline.</p>

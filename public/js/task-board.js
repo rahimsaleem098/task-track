@@ -152,28 +152,43 @@
             dueDate.textContent = 'No due date';
         }
 
-        footer.append(dueDate, createStatusSelect(task));
+        footer.append(dueDate);
+        if (board.dataset.canUpdateStatus === 'true') {
+            footer.append(createStatusSelect(task));
+        } else {
+            const status = document.createElement('span');
+            status.className = 'task-status-readonly';
+            status.textContent = statusLabels[task.status] ?? task.status;
+            footer.append(status);
+        }
         card.append(footer);
 
         const actions = document.createElement('div');
         actions.className = 'task-card-actions';
 
-        const editButton = document.createElement('button');
-        editButton.type = 'button';
-        editButton.className = 'task-card-action';
-        editButton.dataset.taskAction = 'edit';
-        editButton.dataset.taskId = task.id;
-        editButton.textContent = 'Edit';
+        if (board.dataset.canUpdate === 'true') {
+            const editButton = document.createElement('button');
+            editButton.type = 'button';
+            editButton.className = 'task-card-action';
+            editButton.dataset.taskAction = 'edit';
+            editButton.dataset.taskId = task.id;
+            editButton.textContent = 'Edit';
+            actions.append(editButton);
+        }
 
-        const deleteButton = document.createElement('button');
-        deleteButton.type = 'button';
-        deleteButton.className = 'task-card-action task-card-action-delete';
-        deleteButton.dataset.taskAction = 'delete';
-        deleteButton.dataset.taskId = task.id;
-        deleteButton.textContent = 'Delete';
+        if (board.dataset.canDelete === 'true') {
+            const deleteButton = document.createElement('button');
+            deleteButton.type = 'button';
+            deleteButton.className = 'task-card-action task-card-action-delete';
+            deleteButton.dataset.taskAction = 'delete';
+            deleteButton.dataset.taskId = task.id;
+            deleteButton.textContent = 'Delete';
+            actions.append(deleteButton);
+        }
 
-        actions.append(editButton, deleteButton);
-        card.append(actions);
+        if (actions.children.length > 0) {
+            card.append(actions);
+        }
 
         return card;
     }
@@ -306,7 +321,7 @@
         taskModal.show();
     }
 
-    document.getElementById('add-task-button').addEventListener('click', resetTaskForm);
+    document.getElementById('add-task-button')?.addEventListener('click', resetTaskForm);
 
     modalElement.addEventListener('hidden.bs.modal', resetTaskForm);
 
