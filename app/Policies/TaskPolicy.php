@@ -27,6 +27,11 @@ class TaskPolicy
         return $user->hasPermission('tasks.create');
     }
 
+    public function assign(User $user, Project $project): bool
+    {
+        return $user->hasPermission('tasks.assign');
+    }
+
     public function update(User $user, Task $task, Project $project): bool
     {
         return $task->project_id === $project->id

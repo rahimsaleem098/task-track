@@ -3,8 +3,10 @@
 namespace App\Http\Requests;
 
 use App\Models\Project;
+use App\Models\Role;
 use App\Models\Task;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class UpdateTaskRequest extends FormRequest
@@ -17,9 +19,24 @@ class UpdateTaskRequest extends FormRequest
         $task = $this->route('task');
         $project = $this->route('project');
 
-        return $task instanceof Task
+        $canUpdate = $task instanceof Task
             && $project instanceof Project
             && $this->user()?->can('update', [$task, $project]) === true;
+
+        if (! $canUpdate) {
+            return false;
+        }
+
+        $assigneeChanged = false;
+
+        if ($this->exists('assigned_to')) {
+            $newAssignee = $this->filled('assigned_to') ? (string) $this->input('assigned_to') : null;
+            $currentAssignee = $task->assigned_to === null ? null : (string) $task->assigned_to;
+            $assigneeChanged = $newAssignee !== $currentAssignee;
+        }
+
+        return ! $assigneeChanged
+            || $this->user()?->can('assign', [Task::class, $project]) === true;
     }
 
     /**
@@ -35,7 +52,14 @@ class UpdateTaskRequest extends FormRequest
             'priority' => ['required', 'in:low,medium,high'],
             'status' => ['required', 'in:todo,in_progress,done'],
             'due_date' => ['nullable', 'date'],
-            'assigned_to' => ['nullable', 'integer', 'exists:users,id'],
+            'assigned_to' => [
+                'nullable',
+                'integer',
+                Rule::exists('users', 'id')->where(
+                    'role_id',
+                    Role::query()->where('slug', 'employee')->value('id'),
+                ),
+            ],
         ];
     }
 

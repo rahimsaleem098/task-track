@@ -298,7 +298,9 @@
         taskForm.elements.namedItem('priority').value = task.priority;
         taskForm.elements.namedItem('status').value = task.status;
         taskForm.elements.namedItem('due_date').value = task.due_date ?? '';
-        taskAssignee.value = task.assigned_to ?? '';
+        if (taskAssignee) {
+            taskAssignee.value = task.assigned_to ?? '';
+        }
         taskDueDate.disabled = task.status === 'done';
         taskDeadlineLockMessage.classList.toggle('d-none', task.status !== 'done');
         taskModal.show();

@@ -3,8 +3,10 @@
 namespace App\Http\Requests;
 
 use App\Models\Project;
+use App\Models\Role;
 use App\Models\Task;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreTaskRequest extends FormRequest
 {
@@ -16,7 +18,9 @@ class StoreTaskRequest extends FormRequest
         $project = $this->route('project');
 
         return $project instanceof Project
-            && $this->user()?->can('create', [Task::class, $project]) === true;
+            && $this->user()?->can('create', [Task::class, $project]) === true
+            && (! $this->filled('assigned_to')
+                || $this->user()?->can('assign', [Task::class, $project]) === true);
     }
 
     /**
@@ -32,7 +36,14 @@ class StoreTaskRequest extends FormRequest
             'priority' => ['required', 'in:low,medium,high'],
             'status' => ['required', 'in:todo,in_progress,done'],
             'due_date' => ['nullable', 'date'],
-            'assigned_to' => ['nullable', 'integer', 'exists:users,id'],
+            'assigned_to' => [
+                'nullable',
+                'integer',
+                Rule::exists('users', 'id')->where(
+                    'role_id',
+                    Role::query()->where('slug', 'employee')->value('id'),
+                ),
+            ],
         ];
     }
 }

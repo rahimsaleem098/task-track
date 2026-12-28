@@ -76,7 +76,12 @@ class ProjectController extends Controller
     {
         Gate::authorize('view', $project);
         $project->loadCount('tasks');
-        $assignableUsers = User::query()->orderBy('name')->get(['id', 'name']);
+        $assignableUsers = auth()->user()->hasPermission('tasks.assign')
+            ? User::query()
+                ->whereHas('role', fn ($query) => $query->where('slug', 'employee'))
+                ->orderBy('name')
+                ->get(['id', 'name'])
+            : collect();
 
         return view('projects.show', compact('project', 'assignableUsers'));
     }
