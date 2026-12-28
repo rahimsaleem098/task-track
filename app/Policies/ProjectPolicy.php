@@ -12,7 +12,8 @@ class ProjectPolicy
      */
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->hasPermission('projects.view_all')
+            || $user->hasPermission('tasks.view_assigned');
     }
 
     /**
@@ -20,7 +21,10 @@ class ProjectPolicy
      */
     public function view(User $user, Project $project): bool
     {
-        return $project->user_id === $user->id;
+        return $user->hasPermission('projects.view_all')
+            || $project->user_id === $user->id
+            || ($user->hasPermission('tasks.view_assigned')
+                && $project->tasks()->where('assigned_to', $user->id)->exists());
     }
 
     /**
@@ -28,7 +32,7 @@ class ProjectPolicy
      */
     public function create(User $user): bool
     {
-        return true;
+        return $user->hasPermission('projects.create');
     }
 
     /**
@@ -36,7 +40,7 @@ class ProjectPolicy
      */
     public function update(User $user, Project $project): bool
     {
-        return $project->user_id === $user->id;
+        return $user->hasPermission('projects.update');
     }
 
     /**
@@ -44,7 +48,7 @@ class ProjectPolicy
      */
     public function delete(User $user, Project $project): bool
     {
-        return $project->user_id === $user->id;
+        return $user->hasPermission('projects.delete');
     }
 
     /**

@@ -22,8 +22,13 @@ class TaskController extends Controller
     {
         $filters = $request->validated();
 
-        $tasks = $project->tasks()
-            ->with('assignee:id,name')
+        $taskQuery = $project->tasks()->with('assignee:id,name');
+
+        if (! $request->user()->hasPermission('tasks.view_all')) {
+            $taskQuery->where('assigned_to', $request->user()->id);
+        }
+
+        $tasks = $taskQuery
             ->when($filters['search'] ?? null, function (Builder $query, string $search): void {
                 $query->where('title', 'like', '%'.$search.'%');
             })

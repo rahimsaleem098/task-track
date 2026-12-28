@@ -41,6 +41,16 @@ class User extends Authenticatable
         return $this->belongsTo(Role::class);
     }
 
+    public function hasPermission(string $permissionSlug): bool
+    {
+        $role = $this->relationLoaded('role')
+            ? $this->getRelation('role')
+            : $this->loadMissing('role')->role;
+
+        return $role !== null
+            && $role->permissions()->where('slug', $permissionSlug)->exists();
+    }
+
     public function assignedTasks(): HasMany
     {
         return $this->hasMany(Task::class, 'assigned_to');

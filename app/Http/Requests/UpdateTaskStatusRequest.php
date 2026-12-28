@@ -18,7 +18,7 @@ class UpdateTaskStatusRequest extends FormRequest
 
         return $task instanceof Task
             && $project instanceof Project
-            && $this->user()?->can('update', [$task, $project]) === true;
+            && $this->user()?->can('updateStatus', [$task, $project]) === true;
     }
 
     /**

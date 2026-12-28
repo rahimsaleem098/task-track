@@ -15,7 +15,17 @@ class ProjectController extends Controller
 {
     public function index(Request $request): View
     {
-        $userProjects = $request->user()->projects();
+        Gate::authorize('viewAny', Project::class);
+
+        $user = $request->user();
+        $userProjects = Project::query();
+
+        if (! $user->hasPermission('projects.view_all')) {
+            $userProjects->where(function ($query) use ($user): void {
+                $query->where('user_id', $user->id)
+                    ->orWhereHas('tasks', fn ($taskQuery) => $taskQuery->where('assigned_to', $user->id));
+            });
+        }
         $filters = ['all', 'active', 'completed', 'overdue'];
         $filter = $request->query('filter', 'all');
 
@@ -47,6 +57,8 @@ class ProjectController extends Controller
 
     public function create(): View
     {
+        Gate::authorize('create', Project::class);
+
         return view('projects.create');
     }
 

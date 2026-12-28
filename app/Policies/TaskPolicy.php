@@ -10,29 +10,39 @@ class TaskPolicy
 {
     public function viewAny(User $user, Project $project): bool
     {
-        return $project->user_id === $user->id;
+        return $user->hasPermission('tasks.view_all')
+            || ($user->hasPermission('tasks.view_assigned')
+                && $project->tasks()->where('assigned_to', $user->id)->exists());
     }
 
     public function view(User $user, Task $task, Project $project): bool
     {
         return $task->project_id === $project->id
-            && $project->user_id === $user->id;
+            && ($user->hasPermission('tasks.view_all')
+                || ($user->hasPermission('tasks.view_assigned') && $task->assigned_to === $user->id));
     }
 
     public function create(User $user, Project $project): bool
     {
-        return $project->user_id === $user->id;
+        return $user->hasPermission('tasks.create');
     }
 
     public function update(User $user, Task $task, Project $project): bool
     {
         return $task->project_id === $project->id
-            && $project->user_id === $user->id;
+            && $user->hasPermission('tasks.update');
+    }
+
+    public function updateStatus(User $user, Task $task, Project $project): bool
+    {
+        return $task->project_id === $project->id
+            && $user->hasPermission('tasks.update_status')
+            && ($user->hasPermission('tasks.view_all') || $task->assigned_to === $user->id);
     }
 
     public function delete(User $user, Task $task, Project $project): bool
     {
         return $task->project_id === $project->id
-            && $project->user_id === $user->id;
+            && $user->hasPermission('tasks.delete');
     }
 }
