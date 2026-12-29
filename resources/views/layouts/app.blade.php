@@ -31,7 +31,7 @@
                     @if (auth()->user()->hasPermission('users.manage_roles') || auth()->user()->hasPermission('roles.manage_permissions'))
                         <a href="{{ route('management.index') }}" class="app-nav-link">Access control</a>
                     @endif
-                    <span class="app-user-name">{{ auth()->user()->name }}</span>
+                   <a href="{{ route('profile.edit') }}" class="btn btn-nav-quiet"> <span class="app-user-name">{{ auth()->user()->name }}</span></a>
                     <form method="POST" action="{{ route('logout') }}" class="app-logout-form">
                         @csrf
                         <button type="submit" class="btn btn-nav-quiet">Log out</button>
