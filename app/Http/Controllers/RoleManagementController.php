@@ -26,10 +26,14 @@ class RoleManagementController extends Controller
 
     public function updateUserRole(UpdateUserRoleRequest $request, User $user): RedirectResponse
     {
-        $user->role()->associate(Role::findOrFail($request->validated('role_id')));
-        $user->save();
+         $role = Role::findOrFail($request->validated('role_id'));
 
-        return back()->with('success', 'User role updated.');
+    Gate::authorize('assignRole', [$user, $role]);
+
+    $user->role()->associate($role);
+    $user->save();
+
+    return back()->with('success', 'User role updated.');
     }
 
     public function updateRolePermissions(

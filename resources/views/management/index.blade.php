@@ -37,7 +37,11 @@
                                 @method('PATCH')
                                 <select name="role_id" class="form-select form-select-sm" aria-label="Role for {{ $user->name }}">
                                     @foreach ($roles as $role)
-                                        <option value="{{ $role->id }}" @selected($user->role_id === $role->id)>{{ $role->name }}</option>
+                                        @if ($role->slug !== 'superadmin' || auth()->user()->role?->slug === 'superadmin')
+                                            <option value="{{ $role->id }}" @selected($user->role_id === $role->id)>
+                                                {{ $role->name }}
+                                            </option>
+                                        @endif
                                     @endforeach
                                 </select>
                                 <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>

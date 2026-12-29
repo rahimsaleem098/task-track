@@ -10,7 +10,10 @@ class RolePermissionSeeder extends Seeder
 {
     public function run(): void
     {
-
+        $superAdmin = Role::updateOrCreate(
+            ['slug' => 'superadmin'],
+            ['name' => 'SuperAdmin'],
+        );
         $manager = Role::updateOrCreate(
             ['slug' => 'manager'],
             ['name' => 'Manager'],
@@ -47,7 +50,26 @@ class RolePermissionSeeder extends Seeder
                 ['name' => $name],
             ));
 
-        $manager->permissions()->sync($permissions->pluck('id'));
+     $superAdmin->permissions()->sync($permissions->pluck('id'));
+
+            $managerPermissionSlugs = [
+                'projects.view_all',
+                'projects.create',
+                'projects.update',
+                'projects.delete',
+                'tasks.view_all',
+                'tasks.create',
+                'tasks.update',
+                'tasks.update_status',
+                'tasks.delete',
+                'tasks.assign',
+            ];
+
+            $manager->permissions()->sync(
+                $permissions
+                    ->whereIn('slug', $managerPermissionSlugs)
+                    ->pluck('id'),
+            );
 
         $employeePermissionSlugs = ['tasks.view_assigned', 'tasks.update_status'];
         $employee->permissions()->sync(

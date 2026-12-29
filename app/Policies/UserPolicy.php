@@ -3,12 +3,19 @@
 namespace App\Policies;
 
 use App\Models\User;
-
+use App\Models\Role;
 class UserPolicy
 {
-    public function assignRole(User $actor, User $target): bool
+    public function assignRole(User $actor, User $target , ?Role $newRole = null,): bool
     {
-        return $actor->id !== $target->id
-            && $actor->hasPermission('users.manage_roles');
+        $actorIsSuperAdmin = $actor->role?->slug === 'superadmin';
+
+    $isProtectedSuperAdminChange =
+        $target->role?->slug === 'superadmin'
+        || $newRole?->slug === 'superadmin';
+
+    return $actor->id !== $target->id
+        && $actor->hasPermission('users.manage_roles')
+        && (! $isProtectedSuperAdminChange || $actorIsSuperAdmin);
     }
 }
