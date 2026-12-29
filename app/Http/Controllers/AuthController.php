@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\WelcomeUserMail;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Models\Role;
@@ -9,6 +10,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -44,7 +46,7 @@ class AuthController extends Controller
         $employeeRole = Role::query()->where('slug', 'employee')->firstOrFail();
         $user->role()->associate($employeeRole);
         $user->save();
-
+        Mail::to($user->email)->queue(new WelcomeUserMail($user));
         Auth::login($user);
         $request->session()->regenerate();
 
