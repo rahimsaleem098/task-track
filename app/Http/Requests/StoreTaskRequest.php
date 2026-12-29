@@ -36,12 +36,10 @@ class StoreTaskRequest extends FormRequest
             'priority' => ['required', 'in:low,medium,high'],
             'status' => ['required', 'in:todo,in_progress,done'],
             'due_date' => ['nullable', 'date'],
-            'assigned_to' => [
-                'nullable',
-                'integer',
+            'assigned_to' => ['nullable','integer',
                 Rule::exists('users', 'id')->where(
                     'role_id',
-                    Role::query()->where('slug', 'employee')->value('id'),
+                    Role::query()->whereIn('slug', ['employee','developer'])->pluck('id'),
                 ),
             ],
         ];

@@ -35,7 +35,8 @@ class TaskPolicy
     public function update(User $user, Task $task, Project $project): bool
     {
         return $task->project_id === $project->id
-            && $user->hasPermission('tasks.update');
+            &&( $user->hasPermission('tasks.update')
+            || ($user->hasPermission('tasks.update_assigned') && $task->assigned_to === $user->id));
     }
 
     public function updateStatus(User $user, Task $task, Project $project): bool

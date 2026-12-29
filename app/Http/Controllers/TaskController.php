@@ -47,7 +47,14 @@ class TaskController extends Controller
 
     public function store(StoreTaskRequest $request, Project $project): JsonResponse
     {
-        $task = DB::transaction(fn (): Task => $project->tasks()->create($request->validated()));
+      $data = $request->validated();
+      if (
+        $request->user()->hasPermission('tasks.update_assigned')
+        && empty($data['assigned_to'])
+         ) { $data['assigned_to'] = $request->user()->id;}
+         $task = DB::transaction(
+    fn (): Task => $project->tasks()->create($data)
+                            );
         $task->load(['assignee:id,name,email', 'project:id,name']);
 
         if ($task->assignee !== null) {
