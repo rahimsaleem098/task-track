@@ -6,6 +6,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RoleManagementController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -49,4 +50,9 @@ Route::middleware('auth')->prefix('profile')->name('profile.')->group(function (
     Route::put('/', [ProfileController::class, 'update'])->name('update');
     Route::put('/password', [ProfileController::class, 'updatePassword'])->name('password');
     Route::delete('/', [ProfileController::class, 'destroy'])->name('destroy');
+});
+
+Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function (): void {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::patch('/{notification}/read', [NotificationController::class, 'markRead'])->name('read');
 });

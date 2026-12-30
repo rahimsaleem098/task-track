@@ -41,6 +41,18 @@
                     @if (auth()->user()->hasPermission('users.manage_roles') || auth()->user()->hasPermission('roles.manage_permissions'))
                         <a href="{{ route('management.index') }}" class="app-nav-link">Access control</a>
                     @endif
+                    @php($unreadCount = auth()->user()->unreadNotifications()->count())
+                        <a href="{{ route('notifications.index') }}"
+                        class="app-nav-link d-inline-flex align-items-center gap-1"
+                        aria-label="Notifications">
+                           
+                            <span>Notifications</span>
+
+                            <span id="unread-notification-count"
+                                class="badge rounded-pill text-bg-success {{ $unreadCount === 0 ? 'd-none' : '' }}">
+                                {{ $unreadCount }}
+                            </span>
+                        </a>
                    <a href="{{ route('profile.edit') }}" class="btn btn-nav-quiet"> <span class="app-user-name">{{ auth()->user()->name }}</span></a>
                     <form method="POST" action="{{ route('logout') }}" class="app-logout-form">
                         @csrf

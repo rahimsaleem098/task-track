@@ -9,6 +9,7 @@ window.Echo = new Echo({
     cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER,
     forceTLS: true,
 });
+
 const userId = document.querySelector('meta[name="user-id"]')?.content;
 const toastContainer = document.getElementById('notification-toast-container');
 
@@ -40,7 +41,12 @@ if (userId && window.Echo && toastContainer) {
 
             const toastInstance = new bootstrap.Toast(toast, { delay: 3500 });
             toastInstance.show();
-
+            const badge = document.getElementById('unread-notification-count');
+            if (badge) {
+                const newCount = Number(badge.textContent.trim() || 0) + 1;
+                badge.textContent = newCount;
+                badge.classList.remove('d-none');
+            }
             toast.addEventListener('hidden.bs.toast', () => toast.remove());
         });
 }
