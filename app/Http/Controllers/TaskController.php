@@ -10,6 +10,7 @@ use App\Http\Requests\UpdateTaskStatusRequest;
 use App\Http\Resources\TaskResource;
 use App\Models\Project;
 use App\Models\Task;
+use App\Notifications\TaskAssignedNotification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -56,11 +57,14 @@ class TaskController extends Controller
     fn (): Task => $project->tasks()->create($data)
                             );
         $task->load(['assignee:id,name,email', 'project:id,name']);
-
+        if ($task->assignee !== null) {
+            $task->assignee->notify(
+            (new TaskAssignedNotification($task))->afterCommit()
+    );
         if ($task->assignee !== null) {
             Mail::to($task->assignee->email)->queue((new TaskAssignedMail($task))->afterCommit());
         }
-
+        }
         return TaskResource::make($task)->response()->setStatusCode(201);
     }
 
@@ -71,8 +75,10 @@ class TaskController extends Controller
         $task->refresh()->load(['assignee:id,name,email', 'project:id,name']);
 
         if ($task->assignee !== null && (int) $task->assigned_to !== (int) $previousAssigneeId) {
-            Mail::to($task->assignee->email)->queue((new TaskAssignedMail($task))->afterCommit());
-        }
+            $task->assignee->notify((new TaskAssignedNotification($task))->afterCommit()
+    );
+         Mail::to($task->assignee->email)->queue((new TaskAssignedMail($task))->afterCommit());
+}
 
         return TaskResource::make($task)->response();
     }

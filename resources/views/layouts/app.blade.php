@@ -9,6 +9,9 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="{{ asset('css/tasktrack.css') }}" rel="stylesheet">
     @vite('resources/js/app.js')
+    @auth
+    <meta name="user-id" content="{{ auth()->id() }}">
+    @endauth
 </head>
 <body class="app-shell">
     <nav class="navbar navbar-expand-lg app-navbar">

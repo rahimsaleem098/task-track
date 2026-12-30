@@ -9,3 +9,11 @@ window.Echo = new Echo({
     cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER,
     forceTLS: true,
 });
+const userId = document.querySelector('meta[name="user-id"]')?.content;
+
+if (userId && window.Echo) {
+    window.Echo.private(`App.Models.User.${userId}`)
+        .notification((notification) => {
+            console.log('TaskTrack notification:', notification);
+        });
+}
