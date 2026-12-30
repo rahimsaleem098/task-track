@@ -14,6 +14,12 @@
     @endauth
 </head>
 <body class="app-shell">
+    <div id="notification-toast-container"
+     class="toast-container position-fixed top-0 end-0 p-3"
+     aria-live="polite"
+     aria-atomic="true"
+     style="z-index: 1090;">
+    </div>
     <nav class="navbar navbar-expand-lg app-navbar">
         <div class="container app-container">
             <a class="navbar-brand app-brand" href="{{ route('home') }}">

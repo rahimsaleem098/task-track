@@ -10,10 +10,37 @@ window.Echo = new Echo({
     forceTLS: true,
 });
 const userId = document.querySelector('meta[name="user-id"]')?.content;
+const toastContainer = document.getElementById('notification-toast-container');
 
-if (userId && window.Echo) {
+if (userId && window.Echo && toastContainer) {
     window.Echo.private(`App.Models.User.${userId}`)
         .notification((notification) => {
-            console.log('TaskTrack notification:', notification);
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.setAttribute('role', 'status');
+
+            const body = document.createElement('div');
+            body.className = 'toast-body';
+
+            const message = document.createElement('strong');
+            message.textContent = notification.message ?? 'New task notification';
+
+            const details = document.createElement('div');
+            details.textContent =
+                `${notification.task_title} — ${notification.project_name}`;
+
+            const link = document.createElement('a');
+            link.className = 'btn btn-sm btn-outline-primary mt-2';
+            link.href = `/projects/${encodeURIComponent(notification.project_id)}`;
+            link.textContent = 'Open project';
+
+            body.append(message, details, link);
+            toast.append(body);
+            toastContainer.append(toast);
+
+            const toastInstance = new bootstrap.Toast(toast, { delay: 3500 });
+            toastInstance.show();
+
+            toast.addEventListener('hidden.bs.toast', () => toast.remove());
         });
 }
