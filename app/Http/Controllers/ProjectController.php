@@ -72,13 +72,13 @@ class ProjectController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Project $project): View
+    public function show(Project $project, Request $request): View
     {
         Gate::authorize('view', $project);
         $project->loadCount('tasks');
-        $assignableUsers = auth()->user()->hasPermission('tasks.assign')
+        $assignableUsers = $request->user()->hasPermission('tasks.assign')
             ? User::query()
-                ->whereHas('role', fn ($query) => $query->where('slug', 'employee'))
+                ->whereHas('role', fn ($query) => $query->whereIn('slug', ['employee', 'developer']))
                 ->orderBy('name')
                 ->get(['id', 'name'])
             : collect();

@@ -55,9 +55,9 @@ class UpdateTaskRequest extends FormRequest
             'assigned_to' => [
                 'nullable',
                 'integer',
-                Rule::exists('users', 'id')->where(
+                Rule::exists('users', 'id')->whereIn(
                     'role_id',
-                    Role::query()->where('slug', 'employee')->value('id'),
+                    Role::query()->whereIn('slug', ['employee', 'developer'])->pluck('id')->all(),
                 ),
             ],
         ];

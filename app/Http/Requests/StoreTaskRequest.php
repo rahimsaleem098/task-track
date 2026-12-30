@@ -37,9 +37,9 @@ class StoreTaskRequest extends FormRequest
             'status' => ['required', 'in:todo,in_progress,done'],
             'due_date' => ['nullable', 'date'],
             'assigned_to' => ['nullable','integer',
-                Rule::exists('users', 'id')->where(
+                Rule::exists('users', 'id'),Rule::exists('users','id')->whereIn(
                     'role_id',
-                    Role::query()->whereIn('slug', ['employee','developer'])->pluck('id'),
+                    Role::query()->whereIn('slug', ['employee','developer'])->pluck('id')->all(),
                 ),
             ],
         ];
