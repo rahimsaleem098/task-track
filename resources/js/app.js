@@ -24,7 +24,16 @@ if (userId && window.Echo && toastContainer) {
             body.className = 'toast-body';
 
             const message = document.createElement('strong');
-            message.textContent = notification.message ?? 'New task notification';
+           const eventMessages = {
+                task_assigned: 'A task has been assigned to you.',
+                task_updated: 'The details of your task have been updated.',
+                task_status_changed: 'A task status has changed.',
+            };
+
+            message.textContent =
+                notification.message
+                ?? eventMessages[notification.event]
+                ?? 'A TaskTrack update is available.';
 
             const details = document.createElement('div');
             details.textContent =

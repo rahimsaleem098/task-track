@@ -13,10 +13,20 @@
 
 <section class="management-section">
     @forelse ($notifications as $notification)
-        <div class="border rounded-3 p-3 mb-3 {{ $notification->read_at ? '' : 'border-success' }}">
+        @php
+             $event = $notification->data['event'] ?? null;
+
+            $message = $notification->data['message'] ?? match ($event) {
+                'task_assigned' => 'A task has been assigned to you.',
+                'task_updated' => 'The details of your task have been updated.',
+                'task_status_changed' => 'A task status has changed.',
+                default => 'Older task notification.',
+            };
+        @endphp
+                <div class="border rounded-3 p-3 mb-3 {{ $notification->read_at ? '' : 'border-success' }}">
             <div class="d-flex justify-content-between align-items-start gap-3">
                 <div>
-                    <strong>{{ $notification->data['message'] ?? 'Task update' }}</strong>
+                    <strong>{{ $message }}</strong>
                     <p class="mb-1">
                         {{ $notification->data['task_title'] ?? 'Task' }}
                         —
